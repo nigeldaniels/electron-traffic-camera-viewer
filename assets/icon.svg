@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#0f0f1a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00ff9d"/>
+      <stop offset="100%" style="stop-color:#00d4ff"/>
+    </linearGradient>
+    <linearGradient id="bridge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#ff6b35"/>
+      <stop offset="100%" style="stop-color:#f7931e"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  
+  <!-- Outer glow ring -->
+  <circle cx="512" cy="480" r="320" fill="none" stroke="url(#accent)" stroke-width="8" opacity="0.3"/>
+  <circle cx="512" cy="480" r="280" fill="none" stroke="url(#accent)" stroke-width="4" opacity="0.5"/>
+  
+  <!-- Camera lens outer -->
+  <circle cx="512" cy="480" r="200" fill="#16213e" stroke="url(#accent)" stroke-width="12"/>
+  
+  <!-- Camera lens inner rings -->
+  <circle cx="512" cy="480" r="160" fill="none" stroke="#00ff9d" stroke-width="3" opacity="0.6"/>
+  <circle cx="512" cy="480" r="120" fill="none" stroke="#00d4ff" stroke-width="2" opacity="0.4"/>
+  
+  <!-- Camera lens center -->
+  <circle cx="512" cy="480" r="80" fill="#0a0a0f"/>
+  <circle cx="512" cy="480" r="50" fill="url(#accent)"/>
+  <circle cx="512" cy="480" r="25" fill="#fff"/>
+  
+  <!-- Lens reflection -->
+  <ellipse cx="480" cy="450" rx="30" ry="20" fill="#fff" opacity="0.3"/>
+  
+  <!-- Bridge silhouette (Golden Gate style) -->
+  <g transform="translate(0, 50)">
+    <!-- Bridge towers -->
+    <rect x="280" y="680" width="40" height="140" fill="url(#bridge)"/>
+    <rect x="704" y="680" width="40" height="140" fill="url(#bridge)"/>
+    
+    <!-- Bridge deck -->
+    <rect x="200" y="780" width="624" height="24" rx="4" fill="url(#bridge)"/>
+    
+    <!-- Suspension cables -->
+    <path d="M 300 690 Q 512 620 724 690" fill="none" stroke="url(#bridge)" stroke-width="8"/>
+    <path d="M 300 700 Q 512 640 724 700" fill="none" stroke="url(#bridge)" stroke-width="4"/>
+    
+    <!-- Vertical cables -->
+    <line x1="360" y1="710" x2="360" y2="780" stroke="url(#bridge)" stroke-width="3"/>
+    <line x1="420" y1="690" x2="420" y2="780" stroke="url(#bridge)" stroke-width="3"/>
+    <line x1="480" y1="680" x2="480" y2="780" stroke="url(#bridge)" stroke-width="3"/>
+    <line x1="540" y1="680" x2="540" y2="780" stroke="url(#bridge)" stroke-width="3"/>
+    <line x1="600" y1="690" x2="600" y2="780" stroke="url(#bridge)" stroke-width="3"/>
+    <line x1="660" y1="710" x2="660" y2="780" stroke="url(#bridge)" stroke-width="3"/>
+  </g>
+  
+  <!-- Recording indicator -->
+  <circle cx="760" cy="260" r="40" fill="#ff3b3b"/>
+  <circle cx="760" cy="260" r="25" fill="#ff6b6b">
+    <animate attributeName="opacity" values="1;0.4;1" dur="1.5s" repeatCount="indefinite"/>
+  </circle>
+  
+  <!-- "LIVE" text dots -->
+  <circle cx="264" cy="260" r="12" fill="#00ff9d"/>
+  <circle cx="264" cy="260" r="8" fill="#00ff9d">
+    <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
+  </circle>
+</svg>
