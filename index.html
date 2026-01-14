@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https: http: data: blob:;">
+  <title>Oakland Camera Watch</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <span class="logo-text">OAKLAND<span class="logo-accent">WATCH</span></span>
+        </div>
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          <span class="status-text"><span id="active-count">0</span> CAMERAS LIVE</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="bandwidth-meter" id="bandwidth-meter" title="Network Bandwidth Usage">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+          <span class="bandwidth-text" id="bandwidth-text">0 KB/s</span>
+          <span class="bandwidth-total" id="bandwidth-total">(0 MB)</span>
+        </div>
+        <div class="yolo-status" id="yolo-status" title="YOLO Vehicle Detection Status">
+          <span class="yolo-status-dot"></span>
+          <span class="yolo-status-text">YOLO Offline</span>
+        </div>
+        <div class="view-toggle">
+          <button class="toggle-btn active" data-view="grid" title="Grid View">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          </button>
+          <button class="toggle-btn" data-view="list" title="List View">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="18" height="4"/><rect x="3" y="10" width="18" height="4"/><rect x="3" y="16" width="18" height="4"/></svg>
+          </button>
+        </div>
+        <button class="refresh-btn" id="refresh-all" title="Refresh All Cameras">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6M1 20v-6h6"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+        </button>
+        <div class="time-display">
+          <span id="current-time">--:--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Map Panel -->
+      <section class="map-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            Camera Locations
+          </h2>
+          <div class="map-controls">
+            <button class="map-btn" id="center-map" title="Center on Oakland">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="map"></div>
+        <div class="map-legend">
+          <div class="legend-item">
+            <span class="legend-marker highway"></span>
+            <span>Highway</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-marker intersection"></span>
+            <span>Intersection</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-marker bridge"></span>
+            <span>Bridge</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-marker wildlife"></span>
+            <span>Wildlife</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-marker pets"></span>
+            <span>Pets</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-marker fire"></span>
+            <span>Fire Cam</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-marker selected"></span>
+            <span>Selected</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Camera Grid Panel -->
+      <section class="camera-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            Live Feeds
+          </h2>
+          <div class="filter-controls">
+            <select id="camera-filter" class="filter-select">
+              <option value="all">All Cameras</option>
+              <option value="highway">Highway Only</option>
+              <option value="intersection">Intersections Only</option>
+              <option value="bridge">Bridges Only</option>
+              <option value="wildlife">Wildlife Cams</option>
+              <option value="pets">Pet Cams</option>
+              <option value="fire">Fire Cams Only</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Region Tabs -->
+        <div class="region-tabs">
+          <button class="region-tab active" data-region="oakland">
+            <span class="region-icon">🌉</span>
+            Oakland
+            <span class="region-count" id="oakland-count">25</span>
+          </button>
+          <button class="region-tab community-tab" data-region="community">
+            <span class="region-icon">🦅</span>
+            Community
+            <span class="region-count" id="community-count">13</span>
+          </button>
+          <button class="region-tab" data-region="baybridges">
+            <span class="region-icon">🌊</span>
+            Bay & Bridges
+            <span class="region-count" id="baybridges-count">16</span>
+          </button>
+          <button class="region-tab" data-region="berkeley">
+            <span class="region-icon">🎓</span>
+            Berkeley
+            <span class="region-count" id="berkeley-count">9</span>
+          </button>
+          <button class="region-tab" data-region="walnutcreek">
+            <span class="region-icon">🏔️</span>
+            Walnut Creek
+            <span class="region-count" id="walnutcreek-count">9</span>
+          </button>
+          <button class="region-tab" data-region="alameda">
+            <span class="region-icon">🚗</span>
+            Alameda County
+            <span class="region-count" id="alameda-count">25</span>
+          </button>
+          <button class="region-tab" data-region="pleasanton">
+            <span class="region-icon">🍷</span>
+            Pleasanton
+            <span class="region-count" id="pleasanton-count">6</span>
+          </button>
+          <button class="region-tab" data-region="albuquerque">
+            <span class="region-icon">🎈</span>
+            Albuquerque
+            <span class="region-count" id="albuquerque-count">8</span>
+          </button>
+          <button class="region-tab" data-region="losangeles">
+            <span class="region-icon">🎬</span>
+            Los Angeles
+            <span class="region-count" id="losangeles-count">43</span>
+          </button>
+          <button class="region-tab" data-region="sandiego">
+            <span class="region-icon">🏖️</span>
+            San Diego
+            <span class="region-count" id="sandiego-count">30</span>
+          </button>
+          <button class="region-tab" data-region="refinery">
+            <span class="region-icon">🏭</span>
+            Refinery Corridor
+            <span class="region-count" id="refinery-count">18</span>
+          </button>
+          <button class="region-tab alertca-tab" data-region="alertca">
+            <span class="region-icon">🔥</span>
+            Fire Cameras
+            <span class="region-count" id="alertca-count">30</span>
+          </button>
+          <button class="region-tab portland-tab" data-region="portland">
+            <span class="region-icon">🌲</span>
+            Portland
+            <span class="region-count" id="portland-count">31</span>
+          </button>
+          <button class="region-tab lasvegas-tab" data-region="lasvegas">
+            <span class="region-icon">🎰</span>
+            Las Vegas
+            <span class="region-count" id="lasvegas-count">36</span>
+          </button>
+          <button class="region-tab beverlyhills-tab" data-region="beverlyhills">
+            <span class="region-icon">🌴</span>
+            Beverly Hills
+            <span class="region-count" id="beverlyhills-count">20</span>
+          </button>
+          <button class="region-tab malibu-tab" data-region="malibu">
+            <span class="region-icon">🏄</span>
+            Malibu Coast
+            <span class="region-count" id="malibu-count">16</span>
+          </button>
+          <button class="region-tab snow-tab" data-region="snow">
+            <span class="region-icon">❄️</span>
+            Snow
+            <span class="region-count" id="snow-count">29</span>
+          </button>
+          <button class="region-tab waterways-tab" data-region="waterways">
+            <span class="region-icon">🚢</span>
+            CA Waterways
+            <span class="region-count" id="waterways-count">21</span>
+          </button>
+          <button class="region-tab elkgrove-tab" data-region="elkgrove">
+            <span class="region-icon">🌳</span>
+            Elk Grove
+            <span class="region-count" id="elkgrove-count">14</span>
+          </button>
+          <button class="region-tab sacramento-tab" data-region="sacramento">
+            <span class="region-icon">🏛️</span>
+            Sacramento
+            <span class="region-count" id="sacramento-count">40</span>
+          </button>
+          <button class="region-tab santacruz-tab" data-region="santacruz">
+            <span class="region-icon">🏄</span>
+            Santa Cruz
+            <span class="region-count" id="santacruz-count">27</span>
+          </button>
+          <button class="region-tab phoenix-tab" data-region="phoenix">
+            <span class="region-icon">🌵</span>
+            Phoenix
+            <span class="region-count" id="phoenix-count">35</span>
+          </button>
+        </div>
+        
+        <!-- Zip Code Search (only visible for Alert CA) -->
+        <div id="zip-search-container" class="zip-search-container" style="display: none;">
+          <input type="text" id="zip-input" class="zip-input" placeholder="Enter ZIP code..." maxlength="5" pattern="[0-9]{5}">
+          <button id="zip-search-btn" class="zip-search-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35"/>
+            </svg>
+            Search
+          </button>
+          <span class="zip-hint">Find 30 nearest fire cameras</span>
+        </div>
+        
+        <div id="camera-grid" class="camera-grid"></div>
+      </section>
+    </main>
+
+    <!-- Expanded Camera Modal -->
+    <div id="camera-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modal-title">Camera Name</h3>
+          <button class="modal-close" id="close-modal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <img id="modal-image" src="" alt="Camera Feed">
+        </div>
+        <div class="modal-footer">
+          <span id="modal-location" class="modal-info"></span>
+          <span id="modal-coords" class="modal-info"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7"></script>
+  <script src="cameras.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
