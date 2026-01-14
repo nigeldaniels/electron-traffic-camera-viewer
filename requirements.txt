@@ -1,0 +1,17 @@
+# YOLO Vehicle Detection Requirements
+# For Apple GPU (MPS) acceleration
+
+# Core ML framework
+ultralytics>=8.0.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Image processing
+Pillow>=9.0.0
+numpy>=1.24.0
+
+# WebSocket server
+websockets>=11.0
+
+# Optional: for better performance monitoring
+psutil>=5.9.0
