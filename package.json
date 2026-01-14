@@ -1,0 +1,95 @@
+{
+  "name": "oakland-camera-watch",
+  "productName": "Bay Area Camera Watch",
+  "version": "1.0.0",
+  "description": "Live public camera viewer for the Bay Area with interactive map and AI vehicle detection",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "build": "electron-builder",
+    "build:mac": "electron-builder --mac",
+    "dist": "electron-builder --mac --publish never"
+  },
+  "keywords": [
+    "oakland",
+    "bay-area",
+    "cameras",
+    "traffic",
+    "electron",
+    "yolo",
+    "vehicle-detection"
+  ],
+  "author": "Bay Area Camera Watch",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "hls.js": "^1.5.7",
+    "leaflet": "^1.9.4"
+  },
+  "build": {
+    "appId": "com.bayarea.camerawatch",
+    "productName": "Bay Area Camera Watch",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!*.md",
+      "!.git/**"
+    ],
+    "extraResources": [
+      {
+        "from": "yolo_server.py",
+        "to": "yolo_server.py"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "icon": "assets/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "darkModeSupport": true,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "title": "Bay Area Camera Watch",
+      "icon": "assets/icon.icns",
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 540,
+        "height": 400
+      }
+    }
+  }
+}
